@@ -16,7 +16,7 @@ from PIL import Image
 # ==================================================
 
 st.set_page_config(
-    page_title="Vision Studio | NEXUS AI LAB",
+    page_title="Vision Studio | PROJECT AI LAB",
     page_icon="🥬",
     layout="wide",
 )
@@ -381,7 +381,7 @@ st.html("""
     color: #71899E;
     padding: 1rem;
 ">
-    <strong>NEXUS AI LAB</strong> · COMPUTER VISION EXPERIMENT
+    <strong>PROJECT AI LAB</strong> · COMPUTER VISION EXPERIMENT
     <br>
     <span style="font-size: 0.8rem;">
         Powered by TensorFlow · MobileNetV2 · Streamlit

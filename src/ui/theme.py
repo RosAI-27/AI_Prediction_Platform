@@ -168,6 +168,36 @@ def apply_theme():
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
         }
 
+        .nx-card h3 {
+            color: #FFFFFF !important;
+            margin: 0.65rem 0 0.55rem 0;
+            font-size: 1.25rem;
+        }
+
+        .nx-card p {
+            color: #B8CAD8 !important;
+            line-height: 1.7;
+            min-height: 4.8rem;
+        }
+
+        .nx-card strong {
+            color: #83E6CE !important;
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+
+        .nx-feature-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 3rem;
+            height: 3rem;
+            border-radius: 14px;
+            background: rgba(53, 189, 176, 0.13);
+            border: 1px solid rgba(124, 230, 213, 0.24);
+            font-size: 1.55rem;
+        }
+
         .nx-result {
             background:
                 radial-gradient(circle at 100% 0%,
@@ -221,14 +251,19 @@ def apply_theme():
             color: #EAF2F8 !important;
         }
 
-            /* Browse files button */
-        div[data-testid="stFileUploaderDropzone"] span, {
+        /* Browse files button */
+        div[data-testid="stFileUploaderDropzone"] button {
             background-color: #35BDB0 !important;
             color: #0B1726 !important;
             border: none !important;
             border-radius: 10px !important;
             font-weight: 700 !important;
             opacity: 1 !important;
+        }
+
+        div[data-testid="stFileUploaderDropzone"] button:hover {
+            background-color: #61E2CB !important;
+            color: #07111F !important;
         }
 
         div[data-testid="stFileUploaderDropzone"] button p,
