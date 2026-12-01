@@ -1,136 +1,291 @@
-# AI Prediction Platform
+# PROJECT AI LAB
 
-A Streamlit application for two academic machine-learning tasks:
+An interactive Data Science and Deep Learning platform built with Python and Streamlit. The project brings together computer vision, time-series forecasting, model evaluation, and financial risk analysis in one application.
 
-1. **Vegetable image classification** using MobileNetV2 transfer learning.
-2. **Tesla (TSLA) stock forecasting** for the next 20 trading days using a GRU-based time-series model.
+**Repository:** [RosAI-27/AI_Prediction_Platform](https://github.com/RosAI-27/AI_Prediction_Platform)
 
-> **Project status:** Image-classification model trained and evaluated. Tesla forecasting and Streamlit integration are still in progress.
+## Overview
 
-## Project objectives
+PROJECT AI LAB is an academic Data Science project designed to explore how machine learning and statistical methods can be applied to different types of data.
 
-- Develop and evaluate an image classifier for four selected vegetable classes.
-- Build a time-series forecasting model and compare it with a simple baseline.
-- Integrate both models into one Streamlit application.
-- Document methodology, results, assumptions, and limitations.
+The application provides six dedicated workspaces:
 
-## 1. Vegetable image classification
+- **Lab Overview:** Introduction to the platform and its experiments.
+- **Vision Studio:** Image classification using a MobileNetV2 model.
+- **Forecast Lab:** Tesla stock price forecasting with a GRU model.
+- **Model Arena:** Comparative evaluation of forecasting models.
+- **Market Risk:** Statistical analysis, risk measurement, and Value-at-Risk backtesting.
+- **Research & Methodology:** Documentation of the experiments, methods, assumptions, and limitations.
+
+## Technology Stack
+
+- **Language:** Python 3.11
+- **Application:** Streamlit
+- **Deep Learning:** TensorFlow / Keras
+- **Data processing:** NumPy, Pandas
+- **Machine Learning:** Scikit-learn
+- **Visualization:** Plotly, Matplotlib
+- **Image processing:** Pillow
+- **Model and preprocessing persistence:** Joblib
+- **Trading calendar:** pandas-market-calendars
+
+## 1. Vision Studio — Vegetable Image Classification
+
+### Objective
+
+Classify vegetable images into four categories using transfer learning.
 
 ### Dataset
 
-Source: [Kaggle Vegetable Image Dataset](https://www.kaggle.com/datasets/misrakahmed/vegetable-image-dataset)
-
-This project uses the first four classes in the dataset's alphabetical folder order:
+The experiment uses four classes from a Kaggle vegetable image dataset:
 
 - Bean
-- Bitter_Gourd
-- Bottle_Gourd
+- Bitter Gourd
+- Bottle Gourd
 - Brinjal
 
-| Split | Images per class | Total images |
-|---|---:|---:|
-| Training | 1,000 | 4,000 |
-| Validation | 200 | 800 |
-| Test | 200 | 800 |
-| **Total** | **1,400** | **5,600** |
+| Split | Images |
+|---|---:|
+| Training | 4,000 |
+| Validation | 800 |
+| Testing | 800 |
+| **Total** | **5,600** |
 
-Images are resized to 224 × 224 pixels and represented as RGB tensors. The data loader preserves pixel values in the 0–255 range; MobileNetV2 preprocessing is applied inside the model.
+### Model
 
-### Model and methodology
+MobileNetV2 pretrained on ImageNet was used as the feature extraction backbone, with a custom classification head for the four target classes.
 
-The selected model is **MobileNetV2 pretrained on ImageNet**, used through transfer learning:
+A simpler CNN was also explored, but MobileNetV2 was selected as the final model.
 
-1. Load MobileNetV2 with ImageNet weights and `include_top=False`.
-2. Freeze the pretrained convolutional base.
-3. Add Global Average Pooling, a 128-unit ReLU dense layer, Dropout (0.3), and a four-unit Softmax output.
-4. Train the classification head using Adam and sparse categorical cross-entropy.
-5. Select the checkpoint with the lowest validation loss using ModelCheckpoint and EarlyStopping.
-
-The model contains 2,422,468 parameters: 164,484 trainable and 2,257,986 frozen during the initial transfer-learning stage. Fine-tuning was not required for the reported result.
-
-### Evaluation results
-
-The following results were obtained from the held-out test split:
+### Held-out test results
 
 | Metric | Result |
 |---|---:|
-| Test accuracy | **99.875%** (799/800) |
-| Macro precision | 99.88% |
-| Macro recall | 99.88% |
+| Accuracy | 99.875% |
+| Macro Precision | 99.88% |
+| Macro Recall | 99.88% |
 | Macro F1-score | 99.87% |
 
-Per-class test metrics:
+The model correctly classified 799 of the 800 test images.
 
-| Class | Precision | Recall | F1-score | Support |
-|---|---:|---:|---:|---:|
-| Bean | 0.9950 | 1.0000 | 0.9975 | 200 |
-| Bitter_Gourd | 1.0000 | 0.9950 | 0.9975 | 200 |
-| Bottle_Gourd | 1.0000 | 1.0000 | 1.0000 | 200 |
-| Brinjal | 1.0000 | 1.0000 | 1.0000 | 200 |
+**Important limitation:** These results describe performance on the selected dataset and its test split. They do not establish equivalent performance on arbitrary real-world vegetable photographs. The model is restricted to four classes and does not currently provide an unknown-class rejection mechanism. Its softmax scores should not be interpreted as calibrated probabilities.
 
-These metrics describe performance on this particular dataset split; they do not guarantee equivalent performance on arbitrary real-world images. The unusually high score should be interpreted with appropriate caution. An exact-file duplicate audit found no duplicate images across train, validation, and test splits, but that check does not rule out visually near-duplicate images or other dataset-specific biases.
+Detailed evaluation: [`docs/vegetable_classifier_evaluation.md`](docs/vegetable_classifier_evaluation.md)
 
-### Model artifacts
+## 2. Forecast Lab — Tesla Stock Forecasting
 
-The trained model is saved locally as:
+### Objective
 
-`models/best_vegetable_mobilenetv2.keras`
+Explore the use of recurrent neural networks for forecasting Tesla's adjusted closing price.
 
-The model weights are not committed to this repository by default. The class-index mapping is maintained in `src/image_classification/class_names.json`.
+### Dataset
 
-## 2. Tesla stock forecasting
+Historical daily TSLA market data:
 
-The planned second module forecasts TSLA closing prices over the next **20 trading days** using a GRU sequence model.
+- Period: 2 January 2015 – 25 November 2026
+- Observations: 2,993
+- Variables: Date, Open, High, Low, Close, Volume
+- Forecast horizon: 20 trading sessions
 
-Forecasting methodology, data source, temporal validation, baseline comparison, and evaluation metrics will be documented after implementation. Forecasts are experimental and are not financial advice.
+The deployed forecasting model uses the adjusted closing price as its input.
 
-## Technology stack
+### Model
 
-- Python 3.11
-- TensorFlow / Keras
-- Streamlit
-- NumPy, Pandas, Matplotlib, scikit-learn
+A univariate GRU architecture was developed using:
 
-## Run locally
+- 60 historical observations as the input window
+- 20 predicted values as the output horizon
+- 64 GRU units
+- Dropout rate of 0.2
+- A dense output layer
 
-Install dependencies in the project environment:
+The application compares the GRU forecast with a naive persistence forecast, which assumes that future prices remain equal to the latest observed closing price.
+
+### Evaluation findings
+
+In the original chronological evaluation experiment:
+
+| Model | MAE | RMSE |
+|---|---:|---:|
+| GRU | 27.35 | 35.99 |
+| Naive Persistence | 24.94 | 33.75 |
+
+The GRU did not outperform the naive baseline on the held-out test period.
+
+This is an important experimental finding: a more complex model is not necessarily a more accurate forecasting method.
+
+**Deployment qualification:** The application uses a final refitted GRU checkpoint for generating a 20-session forecast. Its associated scaler was fitted using the full historical series. The deployed forecast should therefore be treated as an experimental demonstration, not as an independently validated out-of-sample result.
+
+Detailed evaluation: [`docs/stock_forecasting_evaluation.md`](docs/stock_forecasting_evaluation.md)
+
+## 3. Model Arena — Forecasting Model Comparison
+
+Model Arena compares several forecasting approaches using a common chronological evaluation period.
+
+### Models evaluated
+
+| Model | MAE | RMSE | MAPE |
+|---|---:|---:|---:|
+| Naive Persistence | 24.938 | 33.745 | 7.053% |
+| B2 Engineered GRU | 27.751 | 36.752 | 7.623% |
+| B1 OHLCV GRU | 30.149 | 38.732 | 8.191% |
+| Drift | 30.871 | 41.282 | 8.820% |
+| Moving Average | 31.680 | 41.990 | 9.015% |
+
+### Experimental design
+
+The comparison uses 2,973 common observations and a chronological split:
+
+| Split | Period |
+|---|---|
+| Training | 2 Feb 2015 – 28 Apr 2023 |
+| Validation | 1 May 2023 – 12 Feb 2025 |
+| Testing | 13 Feb 2025 – 25 Nov 2026 |
+
+Two GRU configurations were evaluated:
+
+- **B1:** Open, High, Low, Close, Volume.
+- **B2:** OHLCV variables plus eight engineered features, including returns, moving averages, rolling volatility, price range, and volume change.
+
+Diebold-Mariano tests with Newey-West HAC variance estimation, Harvey-Leybourne-Newbold adjustment, and Holm correction were used to compare predictive accuracy across forecast horizons.
+
+### Main finding
+
+B2 outperformed B1 on some forecast horizons, but neither GRU configuration outperformed the naive persistence baseline overall.
+
+The statistical tests evaluate differences in predictive loss. A statistically insignificant result should not be interpreted as proof that two models are equivalent.
+
+## 4. Market Risk — Financial Risk Analysis
+
+The Market Risk workspace examines historical TSLA returns and evaluates several risk measures.
+
+### Analysis components
+
+- Simple and logarithmic returns
+- Descriptive statistics and return distributions
+- Normality tests
+- Stationarity tests
+- Autocorrelation and ARCH-effect diagnostics
+- Rolling volatility
+- Maximum drawdown
+- Historical and parametric Value-at-Risk (VaR)
+- Conditional Value-at-Risk (CVaR)
+- Out-of-sample rolling VaR backtesting
+
+### Selected findings
+
+| Risk measure | Result |
+|---|---:|
+| Maximum drawdown | -73.63% |
+| Historical VaR (95%) | 5.163% |
+| Historical CVaR (95%) | 7.909% |
+| Historical VaR (99%) | 9.028% |
+| Historical CVaR (99%) | 12.625% |
+
+A rolling 500-trading-day estimation window was used for the out-of-sample VaR backtesting experiment.
+
+The parametric normal VaR model at the 99% confidence level failed the conditional coverage test. This indicates that its exception frequency and independence assumptions were not jointly supported by the backtesting results.
+
+These findings illustrate the limitations of simplified distributional assumptions when modelling financial returns.
+
+## Repository Structure
+
+```text
+AI_Prediction_Platform/
+│
+├── app.py
+├── pages/
+│   ├── 0_Lab_Overview.py
+│   ├── 1_Vision_Studio.py
+│   ├── 2_Forecast_Lab.py
+│   ├── 3_Model_Arena.py
+│   ├── 4_Market_Risk.py
+│   └── 5_Research_Methodology.py
+│
+├── src/
+│   └── stock_forecasting/
+│       └── inference.py
+│
+├── data/
+├── models/
+├── notebooks/
+├── reports/
+├── docs/
+│
+├── .streamlit/
+├── .gitignore
+├── requirements.txt
+└── README.md
+```
+
+## Installation and Local Execution
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/RosAI-27/AI_Prediction_Platform.git
+cd AI_Prediction_Platform
+```
+
+### 2. Create and activate a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+Windows PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Run the application:
+### 4. Prepare local data and model artifacts
+
+The application relies on local datasets and saved model artifacts.
+
+The required files must be placed in their expected locations before running the corresponding features. Consult `data/README.md` and `models/README.md` for details.
+
+### 5. Launch the application
 
 ```bash
 streamlit run app.py
 ```
 
-The application pages and model-loading code are being completed.
+The application should open in your browser.
 
-## Repository structure
+## Reproducibility and Project Documentation
 
-```text
-AI_Prediction_Platform/
-├── app.py
-├── pages/
-├── src/
-│   ├── image_classification/
-│   └── stock_forecasting/
-├── notebooks/
-├── data/
-├── models/
-├── requirements.txt
-└── README.md
-```
+The repository includes supporting notebooks and documentation:
 
-Dataset files and large trained model artifacts should remain local and be excluded from Git where appropriate. See `.gitignore`.
+- `notebooks/`: Data preparation, model development, and experimentation.
+- `docs/`: Detailed experiment evaluations and methodological notes.
+- `data/README.md`: Dataset organization and handling.
+- `models/README.md`: Model artifact descriptions and reproducibility considerations.
 
-## Limitations
+The notebooks document the experimental workflow, while the Streamlit application provides an interactive interface for exploring selected results.
 
-- The image classifier recognizes only the four selected classes; it is not an open-set classifier and may force unfamiliar images into one of those classes.
-- Evaluation results depend on the supplied dataset and split. Real-world images may differ in lighting, backgrounds, camera quality, and vegetable varieties.
-- Stock forecasts are uncertain; historical prices do not guarantee future performance.
+## Limitations and Responsible Use
+
+This project is an academic and experimental platform. Its outputs should be interpreted within the limitations of the underlying datasets and evaluation procedures.
+
+In particular:
+
+- The vegetable classifier recognizes only four predefined classes.
+- Its reported test performance does not establish generalization to unrelated real-world images.
+- Softmax scores are not calibrated confidence estimates.
+- The deployed Tesla GRU forecast is experimental and should not be treated as investment advice.
+- The evaluated GRU models did not outperform the naive persistence baseline overall.
+- Financial risk estimates depend on historical observations and modelling assumptions.
+- Statistical backtesting results do not guarantee future risk-model performance.
+
+**This platform is not a financial advisory tool and should not be used as the sole basis for investment decisions.**
 
 ## Author
 
-RosAI-27
+Developed by **Rose Ange BAPFUBUSA SIAPZE** as an academic Data Science and Deep Learning project.

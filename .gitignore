@@ -17,18 +17,33 @@ env/
 # Jupyter
 .ipynb_checkpoints/
 
-# Local data (do not commit raw datasets)
+# Local datasets
 data/
 datasets/
 
-# Model artifacts (may be large)
-models/*.keras
-models/*.h5
-models/*.pkl
-models/*.joblib
-models/*.weights
+# Generated model artifacts (including nested project folders)
+*.keras
+*.h5
+*.pkl
+*.joblib
+*.weights
+*.weights.h5
 
 # OS / editor
 .DS_Store
 Thumbs.db
 .vscode/
+
+
+# Required runtime artifacts for PROJECT AI LAB
+!models/best_vegetable_mobilenetv2.keras
+!models/tesla_gru_final.keras
+!models/tesla_scaler.pkl
+
+# Selectively include required stock data
+!data/
+data/*
+!data/README.md
+!data/stock/
+data/stock/*
+!data/stock/TSLA_daily.csv
